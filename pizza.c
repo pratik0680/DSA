@@ -1,84 +1,71 @@
 #include <stdio.h>
 #include <stdlib.h>
-
 #define MAX 5
 
-typedef struct {
-    int front, rear;
-    int orders[MAX];
-} Queue;
+int queue[MAX];
+int front=-1;
+int rear=-1;
 
-void initialize(Queue *q) {
-    q->front = -1;
-    q->rear = -1;
+int isFull(){
+    return (rear+1)%MAX==front;
+}
+int isEmpty(){
+    return front==-1;
 }
 
-int isFull(Queue *q) {
-    return q->rear == MAX - 1;
-}
-
-int isEmpty(Queue *q) {
-    return q->front == -1 || q->front > q->rear;
-}
-
-void addOrder(Queue *q, int orderID) {
-    if (isFull(q)) {
-        printf("Queue is full. Cannot add order %d\n", orderID);
+void enqueue(int job){
+    if(isFull()){
+        printf("\n----------QUEUE IS FULL----------\n");
         return;
     }
-    if (q->front == -1) q->front = 0;
-    q->rear++;
-    q->orders[q->rear] = orderID;
-    printf("Order %d added successfully.\n", orderID);
+    if(front==-1){
+        front=0;
+    }
+    rear=(rear+1)%MAX;
+    queue[rear]=job;
+    printf("\n Order %d is enqued \n",job);
 }
 
-void serveOrder(Queue *q) {
-    if (isEmpty(q)) {
-        printf("No orders to serve.\n");
+int dequeue(){
+    int job;
+    if (isEmpty()){
+        printf("\n-----QUEUE IS EMPTY-----\n");
+        return -1;
+    }
+    job=queue[front];
+    if(front==rear){
+        front=-1;
+        rear=-1;
+    }else{
+        front=(front+1)%MAX;
+    }
+    printf("\n ORDER %d is dequed \n",job);
+    return job;
+}
+
+void displayorders(){
+    int i;
+    if (isEmpty()) {
+        printf("\n Current Queue: [EMPTY]\n");
         return;
     }
-    printf("Order %d served.\n", q->orders[q->front]);
-    q->front++;
-    if (q->front > q->rear)
-        q->front = q->rear = -1;
-}
-
-void displayOrders(Queue *q) {
-    if (isEmpty(q)) {
-        printf("No pending orders.\n");
-        return;
+    
+    printf("\n Current Job Queue (Front -> Rear): ");   
+    for (i = front; i != rear; i = (i + 1) %MAX) {
+        printf("%d -> ", queue[i]);
     }
-    printf("Current Orders:\n");
-    for (int i = q->front; i <= q->rear; i++)
-        printf("Order %d\n", q->orders[i]);
+    printf("%d\n", queue[i]);
+
 }
 
-int main() {
-    Queue q;
-    initialize(&q);
-    int choice, orderID;
-    do {
-        printf("\n1. Add New Order\n2. Serve Next Order\n3. Display Pending Orders\n4. Exit\n");
-        printf("Enter choice: ");
-        scanf("%d", &choice);
-        switch (choice) {
-            case 1:
-                printf("Enter Order ID: ");
-                scanf("%d", &orderID);
-                addOrder(&q, orderID);
-                break;
-            case 2:
-                serveOrder(&q);
-                break;
-            case 3:
-                displayOrders(&q);
-                break;
-            case 4:
-                printf("Exiting...\n");
-                break;
-            default:
-                printf("Invalid choice.\n");
-        }
-    } while (choice != 4);
+int main(){
+    printf("\n PIZZA SHOP \n");
+    printf("\n MAX ORDERS %d",MAX);
+    enqueue(101);
+    enqueue(102);
+    enqueue(103);
+    displayorders();
+    dequeue();
+    displayorders();
     return 0;
 }

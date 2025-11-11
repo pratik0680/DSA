@@ -48,7 +48,6 @@ int main(){
         printf("1.Selection Sort\n2.Bubble Sort\n3.Exit\n");
         printf("Enter your choice:");
         scanf("%d",&choice);
-        
         if(choice==3){
             break;
         }
